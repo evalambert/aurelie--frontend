@@ -50,11 +50,11 @@ export default function ScrollAnimations() {
 
                         ScrollTrigger.create({
                             trigger: section,
-                            start: isMobile() ? "top 80%" : "top center",
+                            start: isMobile() ? "top 50%" : "top center",
                             end: "bottom center",
-                            // markers: true, // Affiche les markers pour visualiser les triggers
+                            //markers: true, // Affiche les markers pour visualiser les triggers
                             onEnter: () => {
-                                // console.log(`Enter section: ${sectionId}`);
+                                console.log(`Enter section: ${sectionId}`);
 
                                 // // Fonction déclenchée uniquement sur mobile
                                 // if (isMobile()) {
@@ -153,7 +153,7 @@ export default function ScrollAnimations() {
                         });
                     };
                 }
-          
+           
 
                 // Écouter les événements de changement d'accordéon pour rafraîchir les triggers
                 const handleAccordionChange = () => {
