@@ -16,7 +16,7 @@ export default function ScrollAnimations() {
 
                 // Fonction pour détecter si on est sur mobile
                 const isMobile = () => {
-                    return window.innerWidth <= 768; // Ajustez la valeur selon vos besoins (768px est un breakpoint mobile standard)
+                    return window.innerWidth <= 1020; // Ajustez la valeur selon vos besoins (768px est un breakpoint mobile standard) <3
                 };
 
                 // Fonction pour mettre à jour le soulignement des liens de navigation
