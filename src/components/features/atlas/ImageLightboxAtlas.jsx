@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useResponsiveImage } from "../../../hooks/useResponsiveImage";
 
 const ImageLightboxAtlas = ({ imageData, toggleOpen, closeLightbox }) => {
   const [loaded, setLoaded] = useState(false);
+  const imageRef = useRef(null);
   
   // Vérifier si oembedVideo existe et contient du HTML
   const hasVideo = imageData?.oembedVideo?.oembed?.html;
@@ -19,10 +20,11 @@ const ImageLightboxAtlas = ({ imageData, toggleOpen, closeLightbox }) => {
     ? imageObj.url 
     : responsiveImageUrl;
 
-  // Réinitialiser l'état de chargement quand imageData change
+  // Réutiliser l'état chargé si le navigateur conserve la même image en cache.
   useEffect(() => {
-    setLoaded(false);
-  }, [imageData]);
+    const image = imageRef.current;
+    setLoaded(Boolean(image?.complete && image.naturalWidth > 0));
+  }, [imageData, imageUrl]);
 
   // Ne pas rendre si pas d'image ni de vidéo
   if (!imageUrl && !videoHtml) return null;
@@ -54,6 +56,7 @@ const ImageLightboxAtlas = ({ imageData, toggleOpen, closeLightbox }) => {
       onClick={closeLightbox}
     >
       <img
+        ref={imageRef}
         key={imageObj?.id || imageUrl}
         src={imageUrl}
         alt="Image Lightbox"

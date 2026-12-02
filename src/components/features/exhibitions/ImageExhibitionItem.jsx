@@ -15,12 +15,37 @@ export default function ImageExhibitionItem({ img }) {
   //// Mobile
   const [hovered, setHovered] = useState(false);
   const isScrolling = useRef(false);
+  const mousePressed = useRef(false);
   const rootRef = useRef(null);
 
   useEffect(() => {
-    if (isDesktop) return; // ❌ pas de GSAP desktop
+    const el = rootRef.current;
+    console.log("[ImageExhibitionItem] state", {
+      image: img.name,
+      viewportWidth: window.innerWidth,
+      isDesktop,
+      hovered,
+      className: el?.className,
+      filter: el ? window.getComputedStyle(el).filter : null,
+    });
+  }, [hovered, img.name, isDesktop]);
+
+  useEffect(() => {
+    if (isDesktop) {
+      console.log("[ImageExhibitionItem] mouse-press handlers disabled", {
+        image: img.name,
+        viewportWidth: window.innerWidth,
+      });
+      return;
+    }
+
     const el = rootRef.current;
     if (!el) return;
+
+    console.log("[ImageExhibitionItem] mouse-press handlers enabled", {
+      image: img.name,
+      viewportWidth: window.innerWidth,
+    });
 
     const onTouchStart = (ev) => {
       isScrolling.current = false;
@@ -50,11 +75,24 @@ export default function ImageExhibitionItem({ img }) {
     };
 
     const onPointerDown = (ev) => {
-      console.log("native pointerdown", ev.type);
+      console.log("[ImageExhibitionItem] pointerdown", {
+        image: img.name,
+        pointerType: ev.pointerType,
+        button: ev.button,
+      });
+      if (ev.pointerType !== "mouse") return;
+      mousePressed.current = true;
       setHovered(true);
     };
     const onPointerUp = (ev) => {
-      console.log("native pointerup", ev.type);
+      if (mousePressed.current) {
+        console.log(`[ImageExhibitionItem] ${ev.type}`, {
+          image: img.name,
+          pointerType: ev.pointerType,
+        });
+      }
+      if (ev.pointerType !== "mouse" || !mousePressed.current) return;
+      mousePressed.current = false;
       setHovered(false);
     };
 
@@ -65,7 +103,8 @@ export default function ImageExhibitionItem({ img }) {
     el.addEventListener("touchcancel", onTouchCancel, { passive: false });
 
     el.addEventListener("pointerdown", onPointerDown);
-    el.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
 
     return () => {
       el.removeEventListener("touchstart", onTouchStart);
@@ -74,9 +113,10 @@ export default function ImageExhibitionItem({ img }) {
       el.removeEventListener("touchcancel", onTouchCancel);
 
       el.removeEventListener("pointerdown", onPointerDown);
-      el.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
     };
-  }, [isDesktop]);
+  }, [imageUrl, img.name, isDesktop]);
 
   // Tous les hooks doivent être appelés avant tout return conditionnel
   if (!imageUrl) return null;
