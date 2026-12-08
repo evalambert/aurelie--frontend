@@ -2,8 +2,9 @@
 import { useState, useRef, useEffect } from "react";
 import { useResponsiveImage } from "../../../hooks/useResponsiveImage";
 
-const SliderLandscape = ({ slider, mode, isMobile, onMouseLeave }) => {
+const SliderLandscape = ({ slider, mode, isMobile, isActive, onClick }) => {
   const [hovered, setHovered] = useState(false);
+  const isVisible = hovered || isActive;
   const coverUrl = useResponsiveImage(slider.cover, "cover"); // image ou vidéo
   const backgroundUrl = useResponsiveImage(slider.background, "lightbox");
   const coverVideoImage = useResponsiveImage(slider.coverVideo, "cover");
@@ -49,7 +50,6 @@ const SliderLandscape = ({ slider, mode, isMobile, onMouseLeave }) => {
     // e.preventDefault(); // si besoin mais ici on utilise native avec passive:false
     setHovered(false);
     pauseCoverVideo();
-    if (onMouseLeave) onMouseLeave();
   };
 
   useEffect(() => {
@@ -74,10 +74,8 @@ const SliderLandscape = ({ slider, mode, isMobile, onMouseLeave }) => {
       //console.log("native touchend");
 
       if (!isScrolling.current) {
-        // ➤ Super court : c’était un TAP → on change de slide
         setHovered(false);
         pauseCoverVideo();
-        if (onMouseLeave) onMouseLeave();
       } else {
         // ➤ C’était un scroll → on ne déclenche rien
         setHovered(false);
@@ -99,7 +97,6 @@ const SliderLandscape = ({ slider, mode, isMobile, onMouseLeave }) => {
       //console.log("native pointerup", ev.type);
       setHovered(false);
       pauseCoverVideo();
-      if (onMouseLeave) onMouseLeave();
     };
 
     // IMPORTANT: passive: false pour pouvoir preventDefault si nécessaire
@@ -120,7 +117,7 @@ const SliderLandscape = ({ slider, mode, isMobile, onMouseLeave }) => {
       el.removeEventListener("pointerdown", onPointerDown);
       el.removeEventListener("pointerup", onPointerUp);
     };
-  }, [onMouseLeave, isCoverVideo]);
+  }, [isCoverVideo]);
 
   return (
     <>
@@ -133,8 +130,9 @@ const SliderLandscape = ({ slider, mode, isMobile, onMouseLeave }) => {
           userSelect: "none",
           WebkitTouchCallout: "none",
         }}
-        className={`slider-landscape absolute lg:fixed lg:top-[calc(var(--spacing-y-body)+17px)] lg:left-[41.2vw] lg:left-[42vw] w-full lg:w-[57.8vw] lg:w-[58vw] z-20 lg:h-[calc(100vh-(var(--spacing-y-body)*2))] max-lg:flex max-lg:items-end max-lg:h-[100svh] ${opacityClass} ${hovered ? "z-80 !opacity-100 grayscale-0" : "grayscale-100"
+        className={`slider-landscape absolute lg:fixed lg:top-[calc(var(--spacing-y-body)+17px)] lg:left-[41.2vw] lg:left-[42vw] w-full lg:w-[57.8vw] lg:w-[58vw] z-20 lg:h-[calc(100vh-(var(--spacing-y-body)*2))] max-lg:flex max-lg:items-end max-lg:h-[100svh] ${opacityClass} ${isVisible ? "z-80 !opacity-100 grayscale-0" : "grayscale-100"
           }`}
+        onClick={onClick}
         // on conserve tes handlers react au cas où
         {...(!isMobile
           ? {
@@ -145,7 +143,6 @@ const SliderLandscape = ({ slider, mode, isMobile, onMouseLeave }) => {
             onMouseLeave: () => {
               setHovered(false);
               pauseCoverVideo();
-              if (onMouseLeave) onMouseLeave();
             },
           }
           : {
@@ -162,7 +159,7 @@ const SliderLandscape = ({ slider, mode, isMobile, onMouseLeave }) => {
         <div className="relative">
           {/* Affiche l'image coverVideo SI elle existe (peut être une image, même si cover est une vidéo) */}
           {hasCoverVideoImage && coverVideoImage && (
-            <div className={`lg:hidden absolute overflow-hidden top-0 max-lg:left-[10px] lg:mt-[-17px] max-w-[calc(100vw-20px)] lg:max-w-[calc(57.8vw-10px)] lg:max-w-[calc(58vw-10px)] ${hovered ? "-z-10" : "z-10"}`}>
+            <div className={`lg:hidden absolute overflow-hidden top-0 max-lg:left-[10px] lg:mt-[-17px] max-w-[calc(100vw-20px)] lg:max-w-[calc(57.8vw-10px)] lg:max-w-[calc(58vw-10px)] ${isVisible ? "-z-10" : "z-10"}`}>
               <img className="image--video w-full h-full object-cover " src={coverVideoImage} alt="" />
             </div>
           )}
@@ -201,7 +198,7 @@ const SliderLandscape = ({ slider, mode, isMobile, onMouseLeave }) => {
 
       {(backgroundUrl || slider.background) && (
         <div
-          className={`background-landscape fixed top-0 right-0 w-screen h-screen pointer-events-none z-10 ${hovered ? "opacity-100 z-70" : "opacity-0"
+          className={`background-landscape fixed top-0 right-0 w-screen h-screen pointer-events-none z-10 ${isVisible ? "opacity-100 z-70" : "opacity-0"
             }`}
         >
           {isBackgroundVideo ? (
@@ -227,5 +224,6 @@ const SliderLandscape = ({ slider, mode, isMobile, onMouseLeave }) => {
     </>
   );
 };
+
 
 export default SliderLandscape;
