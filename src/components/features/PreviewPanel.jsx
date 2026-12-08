@@ -182,6 +182,12 @@ export default function PreviewPanel({ slidersLandscape }) {
     }
   };
 
+  const handleSlideClick = () => {
+    if (!shuffledSlides.length) return;
+    setCurrent(nextIndex);
+    setIsHovered(true);
+  };
+
   return (
     <>
 
@@ -238,7 +244,8 @@ export default function PreviewPanel({ slidersLandscape }) {
               slider={slide}
               mode={mode}
               isMobile={isMobile}
-              onMouseLeave={handleMouseLeave}
+              isActive={isHovered && index === current}
+              onClick={handleSlideClick}
             />
           );
         })}
